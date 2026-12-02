@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { BENCHMARKS, COMPETITOR_BENCHMARKS, LANGUAGES, OPERATORS, SPEC_RULES } from "../data/ecosystem.js";
+import {
+  BENCHMARKS,
+  COMPETITOR_BENCHMARKS,
+  FOOTPRINT_MEMORY_BENCHMARKS,
+  LANGUAGES,
+  OPERATORS,
+  SPEC_RULES,
+} from "../data/ecosystem.js";
 import type { LangKey, OperatorCategory } from "../types.js";
 import { CodeBlock, HighlightedCode } from "./CodeBlock.js";
 
@@ -283,6 +290,61 @@ export function Hub() {
             </tbody>
           </table>
         </div>
+
+        <div className="section-heading" style={{ marginTop: "2.25rem" }}>
+          <h3>Code Footprint &amp; Runtime Memory</h3>
+          <p>
+            Non-empty production LOC (excluding tests) and runtime memory across import, compiled matcher retention, and
+            10,000-record evaluation on Apple M3 (macOS arm64).
+          </p>
+        </div>
+
+        <div className="table-wrap">
+          <table className="bench-table">
+            <thead>
+              <tr>
+                <th>Language</th>
+                <th>Peer Library</th>
+                <th>Code &amp; Deps</th>
+                <th>Load RSS</th>
+                <th>Compiled Retained</th>
+                <th>Match Alloc (10k recs)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {FOOTPRINT_MEMORY_BENCHMARKS.map((row) => (
+                <tr key={`mem-${row.language}-${row.peerLib}`}>
+                  <td>
+                    <strong>{row.language}</strong>
+                    <div className="mono-cell" style={{ fontSize: "0.78rem", opacity: 0.75 }}>
+                      {row.mongoryPkg}
+                    </div>
+                  </td>
+                  <td>
+                    <code>{row.peerLib}</code>
+                  </td>
+                  <td>{row.footprint}</td>
+                  <td className="mono-cell">{row.loadRss}</td>
+                  <td className="mono-cell">{row.compiledRetained}</td>
+                  <td>
+                    <span className="mono-cell">{row.matchAlloc10k}</span>{" "}
+                    <a href={row.benchUrl} target="_blank" rel="noreferrer">
+                      details ↗
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p className="bench-footnote">
+          C-backed bindings (<code>mongory-py</code>, <code>mongory-rb</code>) allocate matcher ASTs and O(1) hash
+          tables in native C <code>malloc</code> arenas, so measurements include macOS{" "}
+          <code>malloc_zone_statistics</code> + RSS alongside VM allocators (<code>tracemalloc</code>,{" "}
+          <code>GC.stat</code>). Per-matcher C arenas (~4.7–5.6 KB for simple queries) trade modest compile-time memory
+          for near-zero match-time allocations and minimal GC pressure.
+        </p>
 
         <p className="bench-footnote">
           Python (<code>mongory-py v0.2.1</code>, CPython 3.14): <code>simple</code> runs in <strong>86.8 ns/rec</strong>

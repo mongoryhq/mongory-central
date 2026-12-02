@@ -67,6 +67,17 @@ export interface CompetitorBenchmarkRow {
   benchUrl: string;
 }
 
+export interface FootprintMemoryRow {
+  language: string;
+  mongoryPkg: string;
+  peerLib: string;
+  footprint: string;
+  loadRss: string;
+  compiledRetained: string;
+  matchAlloc10k: string;
+  benchUrl: string;
+}
+
 export interface SharePayload {
   preset?: PresetId;
   recordsText: string;

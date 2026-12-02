@@ -1,4 +1,10 @@
-import type { BenchmarkRow, CompetitorBenchmarkRow, LanguageDoc, OperatorSpec } from "../types.js";
+import type {
+  BenchmarkRow,
+  CompetitorBenchmarkRow,
+  FootprintMemoryRow,
+  LanguageDoc,
+  OperatorSpec,
+} from "../types.js";
 
 export const LANGUAGES: ReadonlyArray<LanguageDoc> = [
   {
@@ -244,5 +250,68 @@ export const COMPETITOR_BENCHMARKS: ReadonlyArray<CompetitorBenchmarkRow> = [
     largeInSpeedup: "840.7x faster",
     notes: "Ruby 4.0.5, 100k records; simple on par with plain Ruby (77.9 vs 63.1 ns/rec)",
     benchUrl: "https://github.com/mongoryhq/mongory-rb/blob/main/docs/performance.md",
+  },
+];
+
+export const FOOTPRINT_MEMORY_BENCHMARKS: ReadonlyArray<FootprintMemoryRow> = [
+  {
+    language: "TypeScript / JS",
+    mongoryPkg: "mongory-js v0.2.0",
+    peerLib: "sift (17.1.4)",
+    footprint: "4.2k LOC (21.6 KB gz, 0 deps) vs 1.0k LOC (3.3 KB min+gz, 0 deps)",
+    loadRss: "+6.8 MiB vs +2.8 MiB",
+    compiledRetained: "834 B–15.0 KB vs 1.1 KB–64.9 KB (4.3x smaller on large $in)",
+    matchAlloc10k: "0.3–5.5 KiB vs 0.3–938 KiB (in_array)",
+    benchUrl: "https://github.com/mongoryhq/mongory-js/blob/main/docs/performance.md#code-footprint--runtime-memory",
+  },
+  {
+    language: "TypeScript / JS",
+    mongoryPkg: "mongory-js v0.2.0",
+    peerLib: "mingo (7.2.7)",
+    footprint: "4.2k LOC (0 deps) vs 1.6k matcher / 8.7k full LOC (33.3 KB min+gz)",
+    loadRss: "+6.8 MiB vs +5.3 MiB (/query) / +32.0 MiB (full)",
+    compiledRetained: "834 B–15.0 KB vs 3.3 KB–7.2 KB",
+    matchAlloc10k: "0.3–5.5 KiB vs 1.2–4.2 MiB (200x–1,000x less)",
+    benchUrl: "https://github.com/mongoryhq/mongory-js/blob/main/docs/performance.md#code-footprint--runtime-memory",
+  },
+  {
+    language: "Go",
+    mongoryPkg: "mongory-go v0.4.0",
+    peerLib: "lungo/mongokit (v0.4.0)",
+    footprint: "5.1k LOC (0 deps) vs 5.6k LOC (mongokit+bsonkit) / 11.4k full + mongo-driver",
+    loadRss: "Static binary (no runtime load)",
+    compiledRetained: "640 B–36.3 KB vs 111 B–8.3 KB BSON filter (+296 B/rec dataset conv)",
+    matchAlloc10k: "0 B / 0 allocs vs 240–381 KB / 10k–15.9k allocs",
+    benchUrl: "https://github.com/mongoryhq/mongory-go/blob/main/docs/performance.md#code-footprint--runtime-memory",
+  },
+  {
+    language: "Go",
+    mongoryPkg: "mongory-go v0.4.0",
+    peerLib: "connor (v1.0.2)",
+    footprint: "5.1k LOC (0 deps) vs 543 LOC (0 deps, no $regex/dot-path/array $in)",
+    loadRss: "Static binary (no runtime load)",
+    compiledRetained: "640 B–36.3 KB vs 0 B (interpreted)",
+    matchAlloc10k: "0 B / 0 allocs vs 160–339 KB / 10k–21.2k allocs",
+    benchUrl: "https://github.com/mongoryhq/mongory-go/blob/main/docs/performance.md#code-footprint--runtime-memory",
+  },
+  {
+    language: "Python",
+    mongoryPkg: "mongory v0.2.1",
+    peerLib: "mongoquery (1.4.3)",
+    footprint: "1.95k binding + 7.3k C99 (136 KB .so, 0 deps) vs 327 LOC + six",
+    loadRss: "+2.9 MiB vs +0.2 MiB",
+    compiledRetained: "5.6 KB–142 KB (C arena) vs ~64–92 B (uncompiled dict)",
+    matchAlloc10k: "0.5–1.6 KiB Py peak (0 C leak) vs 2.3–3.7 KiB Py peak",
+    benchUrl: "https://github.com/mongoryhq/mongory-py/blob/main/docs/performance.md#code-footprint--runtime-memory",
+  },
+  {
+    language: "Ruby",
+    mongoryPkg: "mongory v2.1.1",
+    peerLib: "Mongoid::Matcher (9.1.3)",
+    footprint: "2.4k binding + 7.3k C99 (142 KB .bundle, 0 deps) vs 1.7k matcher / 40.9k gem / 245k (19 gems)",
+    loadRss: "+0.8 MiB vs +47.3 MiB (+91k slots)",
+    compiledRetained: "4.7 KB–137 KB (C arena) vs 0 B (+120k slots / +2.3 MiB Doc wrap for 10k recs)",
+    matchAlloc10k: "2–7 objs (0 C alloc) vs 113k–4.80M objs (up to +10.2 MiB malloc)",
+    benchUrl: "https://github.com/mongoryhq/mongory-rb/blob/main/docs/performance.md#code-footprint--runtime-memory",
   },
 ];
