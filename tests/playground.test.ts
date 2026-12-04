@@ -58,10 +58,10 @@ test("JSON formatting and record preview helpers handle scalars, arrays, and obj
   assert.equal(formatRecordPreview(null), "null");
 });
 
-test("ecosystem hub covers all 5 languages, 17 operators, spec rules, and benchmarks", () => {
+test("ecosystem hub covers all 5 languages, 18 operators, spec rules, and benchmarks", () => {
   assert.equal(LANGUAGES.length, 5);
   assert.ok(LANGUAGES.some((l) => l.key === "py" && l.pkg === "mongory"));
-  assert.equal(OPERATORS.length, 17);
+  assert.equal(OPERATORS.length, 18);
   assert.ok(SPEC_RULES.length >= 5);
   assert.ok(BENCHMARKS.length >= 6);
 });
@@ -70,18 +70,18 @@ test("arrays preset updates root and field priorities after lazy arrayRecord bui
   const arraysPreset = PRESETS.find((p) => p.id === "arrays");
   assert.ok(arraysPreset);
   const matcher = mongory.compile(arraysPreset.condition);
-  assert.equal(matcher.explainTree().priority, 34);
+  assert.equal(matcher.explainTree().priority, 27);
   const traced = matcher.traceTree(arraysPreset.records[0]);
   assert.equal(traced.matched, true);
-  assert.equal(traced.tree.priority, 40);
+  assert.equal(traced.tree.priority, 50);
   const afterExplain = matcher.explainTree();
-  assert.equal(afterExplain.priority, 40);
+  assert.equal(afterExplain.priority, 50);
   assert.deepEqual(
     afterExplain.children.map((c) => [c.field, c.priority]),
     [
-      ["tags", 6],
-      ["reviews", 14],
-      ["scores", 19],
+      ["tags", 11],
+      ["scores", 17],
+      ["reviews", 21],
     ],
   );
 });
