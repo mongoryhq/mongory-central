@@ -372,7 +372,7 @@ export function Playground() {
         <div>
           <h2>Interactive Query Playground</h2>
           <p className="hero-subtitle">
-            Runs live in your browser via zero-dependency <code>mongory-js@0.2.0</code>. Edit records or conditions,
+            Runs live in your browser via zero-dependency <code>mongory-js@0.3.0</code>. Edit records or conditions,
             inspect priority-ordered plans, and trace short-circuit skips on every record.
           </p>
         </div>
@@ -523,7 +523,7 @@ export function Playground() {
           <div className="pane-header">
             <div className="pane-title">
               <span>Query Condition (JSON)</span>
-              <span className="pill pill-cyan">mongory-spec v0.2.1</span>
+              <span className="pill pill-cyan">mongory-spec v0.5.1</span>
             </div>
             <button
               type="button"

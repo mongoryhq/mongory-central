@@ -127,16 +127,16 @@ export function Hub() {
         </div>
       </section>
 
-      {/* Operators & mongory-spec v0.2.1 */}
+      {/* Operators & mongory-spec v0.5.1 */}
       <section id="operators" className="hub-section">
         <div className="section-heading">
-          <h2>17 Operators &amp; mongory-spec v0.2.1</h2>
+          <h2>18 Operators &amp; mongory-spec v0.5.1</h2>
           <p>
             Verified against{" "}
             <a href="https://github.com/mongoryhq/mongory-spec" target="_blank" rel="noreferrer">
               mongory-spec
             </a>{" "}
-            cross-language conformance fixtures (17 files · 444 assertions).
+            cross-language conformance fixtures (20 files · 677 assertions).
           </p>
         </div>
 
