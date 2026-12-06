@@ -131,7 +131,6 @@ query.trace { |u| puts u }`,
     ],
     code: `#include <mongory-core.h>
 
-mongory_init();
 mongory_memory_pool *pool = mongory_memory_pool_new();
 mongory_value *query = MG_TABLE_WRAP(pool, 2,
   "status", mongory_value_wrap_s(pool, "active"),
@@ -139,8 +138,7 @@ mongory_value *query = MG_TABLE_WRAP(pool, 2,
 );
 mongory_matcher *m = mongory_matcher_new(pool, query, NULL);
 bool ok = mongory_matcher_match(m, doc);
-pool->free(pool);
-mongory_cleanup();`,
+pool->free(pool);`,
   },
 ];
 
