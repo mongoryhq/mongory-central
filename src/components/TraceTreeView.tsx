@@ -29,17 +29,19 @@ function ExplainOrderStrip({ explain }: { explain: ExplainNode }) {
 function TraceTreeNodeItem({ node, depth }: { node: TraceNode; depth: number }) {
   const [showSnapshot, setShowSnapshot] = useState(false);
 
+  const normalizedStatus = node.status.toLowerCase();
+
   const statusClass =
-    node.status === "PASS"
+    normalizedStatus === "pass"
       ? "node-pass"
-      : node.status === "FAIL"
+      : normalizedStatus === "fail"
         ? "node-fail"
         : "node-skip";
 
   const statusBadgeClass =
-    node.status === "PASS"
+    normalizedStatus === "pass"
       ? "status-pass"
-      : node.status === "FAIL"
+      : normalizedStatus === "fail"
         ? "status-fail"
         : "status-skip";
 
@@ -49,7 +51,7 @@ function TraceTreeNodeItem({ node, depth }: { node: TraceNode; depth: number }) 
     <div className={`trace-branch ${depth > 0 ? "is-nested" : ""} ${statusClass}`}>
       <div className={`trace-card ${statusClass}`}>
         <div className="trace-card-main">
-          <span className={`status-pill ${statusBadgeClass}`}>{node.status}</span>
+          <span className={`status-pill ${statusBadgeClass}`}>{normalizedStatus.toUpperCase()}</span>
 
           {node.order !== undefined && (
             <span className="order-chip" title="Evaluation order after priority sort">
