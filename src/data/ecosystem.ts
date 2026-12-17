@@ -16,21 +16,21 @@ export const LANGUAGES: ReadonlyArray<LanguageDoc> = [
     installCmd: "npm install mongory-js",
     runtime: "Browser, Node >= 20, Bun, Deno, Edge · 0 runtime deps · ESM + CJS + .d.ts",
     highlights: [
-      "Runs 100% client-side in this Playground with zero WASM/N-API startup cost",
-      "Collision-free `mongory` namespace + tree-shakable `compileMatcher` / `mongoryAnd` exports",
-      "Built-in `explainTree()` & `traceTree()` AST with bounded JSON-safe snapshots",
-      "Symmetric `number` / `bigint`, `Date`, `Uint8Array`, `__proto__` guard, `maxDepth`/`maxNodes`",
+      "Callable `mongory(condition, options?)` & optional `Matcher<T>` generics — pass straight into `users.filter(...)`",
+      "Plain `MatcherOptions` object (`maxDepth`, `maxNodes`, `converters`, `fields`, `fieldResolvers`, `operators`) + combinators (`and`/`or`/`nor`/`not`)",
+      "Unified `explainTree()` & `traceTree()` AST (`camelCase`, lowercase `\"pass\" | \"fail\" | \"skip\"`) with JSON-safe snapshots",
+      "Symmetric `number` / `bigint`, `Date`, `Uint8Array`, `__proto__` guard, 100% client-side in this Playground",
     ],
-    code: `import { mongory } from "mongory-js";
+    code: `import mongory from "mongory-js";
 
-const matcher = mongory.compile({
+const isEligible = mongory<User>({
   status: "active",
   age: { $gte: 18 },
   $or: [{ tags: "ts" }, { role: "admin" }],
 });
 
-const matched = users.filter(matcher.match);
-const { tree } = matcher.traceTree(users[0]);`,
+const matched = users.filter(isEligible);
+const { tree } = isEligible.traceTree(users[0]);`,
   },
   {
     key: "go",
@@ -39,27 +39,27 @@ const { tree } = matcher.traceTree(users[0]);`,
     version: "v0.6.0",
     repoUrl: "https://github.com/mongoryhq/mongory-go",
     installCmd: "go get github.com/mongoryhq/mongory-go",
-    runtime: "Pure Go 1.22+ · 0 external dependencies · concurrent-safe Matcher",
+    runtime: "Pure Go 1.23+ · 0 external dependencies · concurrent-safe Matcher",
     highlights: [
-      "Zero heap allocations (`0 B/op`, `0 allocs/op`) on map hot-paths & `Count` scans",
+      "Zero heap allocations (`0 B/op`, `0 allocs/op`) on map hot-paths, `Count`, and buffer-reusing `FilterInto`",
+      "`CompileJSON` / `MustCompileJSON` (`UseNumber()` exact `int64`), Go 1.23 `FilterSeq` (`iter.Seq`), and `And`/`Or`/`Nor`/`Not` combinators",
       "Direct struct field & `mongory` / `bson` / `json` tag resolution without pre-serialization",
-      "Typed `nil` slice normalization for `$in` / `$nin` / `$and` / `$or`, plus `MaxDepth` / `MaxNodes`",
-      "Compile-scoped `WithConverter`, `WithField`, and `WithOperator` (`Option` presets)",
+      "Compile-scoped `WithConverter`, `WithField`, `WithFieldResolver`, `WithOperator` + public `trace` JSON schema",
     ],
     code: `package main
 
 import "github.com/mongoryhq/mongory-go"
 
-func filterUsers(users []mongory.M) ([]mongory.M, string) {
-	m := mongory.MustCompile(mongory.M{
+func filterUsers(users []User) ([]User, *mongory.TraceNode) {
+	m := mongory.MustCompileJSON([]byte(\`{
 		"status": "active",
-		"age":    mongory.M{"$gte": 18},
-		"$or":    mongory.A{mongory.M{"tags": "go"}, mongory.M{"role": "admin"}},
-	})
+		"age": {"$gte": 18},
+		"$or": [{"tags": "go"}, {"role": "admin"}]
+	}\`))
 
 	matched := mongory.Filter(users, m)
-	_, trace := m.Trace(users[0])
-	return matched, trace
+	_, tree := m.TraceTree(&users[0])
+	return matched, tree
 }`,
   },
   {
@@ -69,23 +69,24 @@ func filterUsers(users []mongory.M) ([]mongory.M, string) {
     version: "v0.3.1",
     repoUrl: "https://github.com/mongoryhq/mongory-py",
     installCmd: "pip install mongory",
-    runtime: "Python 3.10–3.14 · CPython C-API over mongory-core (C99) · 0 runtime deps · .pyi stubs",
+    runtime: "Python 3.10+ · CPython C-API over mongory-core (C99) · 0 runtime deps · .pyi stubs",
     highlights: [
-      "Native C99 engine (`mongory-core`) with shallow `PyObject*` adapters — 1.2x–2.9x faster than semantics-equivalent pure Python",
-      "Immune to Python's `bool <: int` trap (`True != 1`, `False != 0`) across `$eq`, `$in`, and ordering operators",
-      "Ergonomic `mongory.op` constants (`op.GTE`, `op.IN`), `re.compile` support, and callable `filter(matcher, records)`",
-      "Precompiled wheels for Linux (x86_64/aarch64 glibc & musl), macOS (Intel & Apple Silicon), and Windows AMD64",
+      "Native C99 engine (`mongory-core`) with shallow `PyObject*` adapters — `dict`, `@dataclass`, and Pydantic v2 (`model_dump`) out of the box",
+      "Reusable `mongory.Engine(...)` presets with per-compile `max_depth`/`max_nodes`, `converters`, `fields`, `field_resolvers` (`MISSING`), and `operators`",
+      "Immune to Python's `bool <: int` trap (`True != 1`), `mongory.op` constants, `re.compile` support, and callable `filter(matcher, users)`",
+      "Unified `snake_case` `explain_tree()` / `trace_tree()` + precompiled wheels for Linux (glibc/musl), macOS, and Windows",
     ],
     code: `import mongory
 from mongory import op
 
-matcher = mongory.compile({
+engine = mongory.Engine(max_depth=32, max_nodes=1024)
+matcher = engine.compile({
     "status": "active",
     "age": {op.GTE: 18},
     op.OR: [{"tags": "py"}, {"role": "admin"}],
 })
 
-matched = matcher.filter_list(users)
+matched = list(filter(matcher, users))
 ok, trace_tree = matcher.trace_tree(users[0])`,
   },
   {
@@ -95,12 +96,12 @@ ok, trace_tree = matcher.trace_tree(users[0])`,
     version: "v2.2.1",
     repoUrl: "https://github.com/mongoryhq/mongory-rb",
     installCmd: "gem install mongory",
-    runtime: "Ruby >= 2.6 · native C99 engine (mongory-core) · custom Ruby matcher bridge",
+    runtime: "Ruby >= 2.6 · native C99 engine (mongory-core) · RBS types · custom Ruby matcher bridge",
     highlights: [
-      "Chainable collection DSL (`records.mongory.where(...).any_of(...)`) + symbol operator sugar",
-      "Seamless ActiveRecord / custom converter integration via `Mongory.register`",
-      "Stateless, thread-safe `Mongory::Matcher` with colored CLI `explain`/`trace` & structured `explain_tree`/`trace_tree`",
-      "Precompiled multi-platform Ruby 2.6-4.0 native gems (Linux musl/glibc, macOS arm64 & intel, Windows)",
+      "Chainable collection DSL (`where`, `any_of`, `nor`, lazy `limit`, dot-path `pluck`) + symbol operator sugar",
+      "One-shot `Mongory.match?`, per-compile `max_depth:` / `max_nodes:`, and `Mongory.register` / `ClassExtension`",
+      "Thread-safe `Mongory::Matcher` with `explain_str`/`trace_str`, CLI `explain`/`trace`, and unified `explain_tree`/`trace_tree`",
+      "Precompiled multi-platform Ruby 2.6-4.0 native gems (Linux musl/glibc, macOS, Windows) with full `sig/mongory.rbs`",
     ],
     code: `require "mongory"
 
@@ -110,10 +111,11 @@ Mongory.enable_symbol_snippets!
 query = users.mongory
   .where(status: "active", :age.gte => 18)
   .any_of({ tags: "ruby" }, { role: "admin" })
+  .limit(10)
 
-matched = query.to_a
-query.explain
-query.trace { |u| puts u }`,
+names = query.pluck("profile.name")
+plan  = query.explain_str
+trees = query.trace_tree`,
   },
   {
     key: "core",
@@ -122,11 +124,11 @@ query.trace { |u| puts u }`,
     version: "v0.5.0",
     repoUrl: "https://github.com/mongoryhq/mongory-core",
     installCmd: "cmake -S . -B build && cmake --build build",
-    runtime: "Portable C99 · 0 dependencies · arena memory pool, safety limits & opt-in raw JSON adapter",
+    runtime: "Portable C99 / C++17-clean headers · 0 dependencies · arena pool & opt-in raw JSON adapter",
     highlights: [
       "Arena memory-pool architecture (`mongory_memory_pool`) with configurable chunk/total limits & OOM NULL-safety",
-      "Compile-time `MaxDepth` (64) / `MaxNodes` (4096) limits, ASan/LSan/UBSan/TSan + libFuzzer verified",
-      "Opt-in `-DMONGORY_WITH_JSON=ON` shallow raw JSON filter (6.3x faster than eager conversion) + CMake/pkg-config install",
+      "Per-compile `mongory_matcher_options` (`max_depth` / `max_nodes`), unified `snake_case` `explain_tree`/`trace_tree`, ASan/TSan + libFuzzer verified",
+      "Opt-in `-DMONGORY_WITH_JSON=ON` exported as `mongory-core::json` (6.3x faster than eager conversion) + CMake/pkg-config install",
       "Shared C99 foundation backing both `mongory-py` (CPython C-API) and `mongory-rb` v2 native C extensions",
     ],
     code: `#include <mongory-core.h>
@@ -136,7 +138,8 @@ mongory_value *query = MG_TABLE_WRAP(pool, 2,
   "status", mongory_value_wrap_s(pool, "active"),
   "age", MG_TABLE_WRAP(pool, 1, "$gte", mongory_value_wrap_i(pool, 18))
 );
-mongory_matcher *m = mongory_matcher_new(pool, query, NULL);
+mongory_matcher_options opts = mongory_matcher_options_default();
+mongory_matcher *m = mongory_matcher_new_with_options(pool, query, NULL, &opts);
 bool ok = mongory_matcher_match(m, doc);
 pool->free(pool);`,
   },

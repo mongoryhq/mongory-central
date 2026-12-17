@@ -90,21 +90,22 @@ export function Hero({ onJump }: HeroProps) {
               </div>
               <pre className="showcase-code">
                 <code>
-                  <span className="tok-ident">mongory</span>
+                  <span className="tok-ident">users</span>
                   <span className="tok-punct">.</span>
-                  <span className="tok-fn">compile</span>
-                  <span className="tok-punct">{"({ "}</span>
-                  <span className="tok-str">"active"</span>
+                  <span className="tok-fn">filter</span>
+                  <span className="tok-punct">(</span>
+                  <span className="tok-fn">mongory</span>
+                  <span className="tok-punct">{"({\n  "}</span>
+                  <span className="tok-ident">active</span>
                   <span className="tok-punct">: </span>
                   <span className="tok-bool">true</span>
-                  <span className="tok-punct">,</span>
-                  {"\n  "}
-                  <span className="tok-str">"age"</span>
+                  <span className="tok-punct">,{"\n  "}</span>
+                  <span className="tok-ident">age</span>
                   <span className="tok-punct">: {"{ "}</span>
-                  <span className="tok-op">"$gte"</span>
+                  <span className="tok-op">$gte</span>
                   <span className="tok-punct">: </span>
                   <span className="tok-num">21</span>
-                  <span className="tok-punct">{" } })"}</span>
+                  <span className="tok-punct">{" },\n}))"}</span>
                 </code>
               </pre>
             </div>
