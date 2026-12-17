@@ -42,20 +42,27 @@ const { tree } = isEligible.traceTree(users[0]);`,
     runtime: "Pure Go 1.23+ · 0 external dependencies · concurrent-safe Matcher",
     highlights: [
       "Zero heap allocations (`0 B/op`, `0 allocs/op`) on map hot-paths, `Count`, and buffer-reusing `FilterInto`",
-      "`CompileJSON` / `MustCompileJSON` (`UseNumber()` exact `int64`), Go 1.23 `FilterSeq` (`iter.Seq`), and `And`/`Or`/`Nor`/`Not` combinators",
-      "Direct struct field & `mongory` / `bson` / `json` tag resolution without pre-serialization",
-      "Compile-scoped `WithConverter`, `WithField`, `WithFieldResolver`, `WithOperator` + public `trace` JSON schema",
+      "Drop `*mongory.Matcher` into JSON/YAML/SQL structs (`json.Unmarshaler`, `TextUnmarshaler`, `sql.Scanner`)",
+      "Compact `mongory-go/q` builder, `WithStructSchema[T]` compile-time field checks, `PredicateFor` (`slices.*Func`), and streaming `FilterIter`",
+      "Direct struct tag lookup (`mongory`/`bson`/`json`), compile-scoped `WithConverter`/`WithField`/`WithFieldResolver`/`WithOperator`, and `trace` JSON schema",
     ],
     code: `package main
 
-import "github.com/mongoryhq/mongory-go"
+import (
+	"github.com/mongoryhq/mongory-go"
+	"github.com/mongoryhq/mongory-go/q"
+)
+
+type Rule struct {
+	When *mongory.Matcher \`json:"when"\` // json.Unmarshaler + sql.Scanner
+}
 
 func filterUsers(users []User) ([]User, *mongory.TraceNode) {
-	m := mongory.MustCompileJSON([]byte(\`{
-		"status": "active",
-		"age": {"$gte": 18},
-		"$or": [{"tags": "go"}, {"role": "admin"}]
-	}\`))
+	m := mongory.MustCompile(q.And(
+		q.Eq("status", "active"),
+		q.Gte("age", 18),
+		q.Or(q.Eq("tags", "go"), q.Eq("role", "admin")),
+	), mongory.WithStructSchema[User]())
 
 	matched := mongory.Filter(users, m)
 	_, tree := m.TraceTree(&users[0])
@@ -71,22 +78,22 @@ func filterUsers(users []User) ([]User, *mongory.TraceNode) {
     installCmd: "pip install mongory",
     runtime: "Python 3.10+ · CPython C-API over mongory-core (C99) · 0 runtime deps · .pyi stubs",
     highlights: [
-      "Native C99 engine (`mongory-core`) with shallow `PyObject*` adapters — `dict`, `@dataclass`, and Pydantic v2 (`model_dump`) out of the box",
-      "Reusable `mongory.Engine(...)` presets with per-compile `max_depth`/`max_nodes`, `converters`, `fields`, `field_resolvers` (`MISSING`), and `operators`",
-      "Immune to Python's `bool <: int` trap (`True != 1`), `mongory.op` constants, `re.compile` support, and callable `filter(matcher, users)`",
-      "Unified `snake_case` `explain_tree()` / `trace_tree()` + precompiled wheels for Linux (glibc/musl), macOS, and Windows",
+      "Native C99 engine (`mongory-core`) with zero-dep Pydantic v2 `Matcher` field hook, `compile_json`, `@dataclass`, `SimpleNamespace`, and safe `attr_access=True`",
+      "Optional `mongory.q` builder (`F.age >= 18`, `Q(...)`) + Pythonic `Matcher` protocols (`user in m`, `m1 & m2`, `m1 | m2`, `~m`, `filter(m, users)`)",
+      "Reusable `mongory.Engine(...)` presets with `max_depth`/`max_nodes`, `converters`, `fields`, `field_resolvers` (`MISSING`), and `operators`",
+      "Immune to Python's `bool <: int` trap (`True != 1`), unified `snake_case` `explain_tree()` / `trace_tree()`, and precompiled wheels",
     ],
     code: `import mongory
-from mongory import op
+from mongory.q import F, Q
 
-engine = mongory.Engine(max_depth=32, max_nodes=1024)
-matcher = engine.compile({
-    "status": "active",
-    "age": {op.GTE: 18},
-    op.OR: [{"tags": "py"}, {"role": "admin"}],
-})
+rule = (
+    Q(status="active")
+    & (F.age >= 18)
+    & ((F.tags == "py") | (F.role == "admin"))
+)
 
-matched = list(filter(matcher, users))
+matcher = mongory.Matcher(rule, attr_access=True)
+matched = [u for u in users if u in matcher]
 ok, trace_tree = matcher.trace_tree(users[0])`,
   },
   {
